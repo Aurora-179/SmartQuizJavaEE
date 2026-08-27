@@ -1,0 +1,22 @@
+# Eclipse / IDE metadata
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+*.iws
+
+# Build and compiled classes output
+build/
+bin/
+target/
+*.class
+*.jar
+*.war
+
+# Custom local environment configuration
+src/main/resources/db.properties
+
+# OS metadata
+.DS_Store
+Thumbs.db

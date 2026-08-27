@@ -1,0 +1,6 @@
+# SmartQuiz Database Configuration Example
+# Copy or rename this file to 'db.properties' in src/main/resources/ if you need custom credentials.
+
+db.url=jdbc:mysql://localhost:3306/smartquizdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8
+db.user=root
+db.password=811983

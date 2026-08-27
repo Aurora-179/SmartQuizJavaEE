@@ -16,8 +16,7 @@ if (window.dbChatsFromServlet && window.dbChatsFromServlet.length > 0) {
     chatMessagesDB = window.dbChatsFromServlet;
 }
 
-
-// Session State
+// Session State Initialization
 var currentUser = {
     role: 'guest', // 'guest', 'student', 'teacher', 'admin'
     id: null,
@@ -27,6 +26,11 @@ var currentUser = {
     major: null,
     rollNo: null
 };
+
+if (window.dbSessionUserFromServlet) {
+    currentUser = window.dbSessionUserFromServlet;
+}
+
 
 // ACADEMIC CURRICULUM DATABASE FOR ALL MAJORS & YEARS
 var academicCurriculum = {
@@ -564,22 +568,39 @@ function setLoginRole(role) {
     var studentFields = document.getElementById('studentLoginFields');
     var staffFields = document.getElementById('staffLoginFields');
 
+    var stdEmail = document.getElementById('loginStudentEmail');
+    var stdPass = document.getElementById('loginStudentPassword');
+    var staffEmail = document.getElementById('loginStaffEmail');
+    var staffPass = document.getElementById('loginStaffPassword');
+
     if (role === 'student') {
         tabs[0].classList.add('active');
         studentFields.classList.remove('d-none');
         staffFields.classList.add('d-none');
+        if (stdEmail) stdEmail.name = 'email';
+        if (stdPass) stdPass.name = 'password';
+        if (staffEmail) staffEmail.removeAttribute('name');
+        if (staffPass) staffPass.removeAttribute('name');
     } else if (role === 'teacher') {
         tabs[1].classList.add('active');
         studentFields.classList.add('d-none');
         staffFields.classList.remove('d-none');
         document.getElementById('staffEmailLabel').innerText = 'Teacher Email Address';
         document.getElementById('loginStaffEmail').placeholder = 'e.g. teacher@smartquiz.com';
+        if (staffEmail) staffEmail.name = 'email';
+        if (staffPass) staffPass.name = 'password';
+        if (stdEmail) stdEmail.removeAttribute('name');
+        if (stdPass) stdPass.removeAttribute('name');
     } else if (role === 'admin') {
         tabs[2].classList.add('active');
         studentFields.classList.add('d-none');
         staffFields.classList.remove('d-none');
         document.getElementById('staffEmailLabel').innerText = 'Admin Email Address';
         document.getElementById('loginStaffEmail').placeholder = 'e.g. admin@smartquiz.com';
+        if (staffEmail) staffEmail.name = 'email';
+        if (staffPass) staffPass.name = 'password';
+        if (stdEmail) stdEmail.removeAttribute('name');
+        if (stdPass) stdPass.removeAttribute('name');
     }
 }
 
@@ -653,7 +674,7 @@ function handleLoginSubmit(e) {
 
 function handleLogout() {
     currentUser = { role: 'guest', id: null, name: 'Guest User', year: null, major: null, rollNo: null };
-    applyStrictViewControl();
+    window.location.href = 'LogoutController';
 }
 
 // ================= COMMUNITY GROUP CHAT ENGINE =================
@@ -782,26 +803,14 @@ function handleSendChatMessage(e) {
 function deleteChatMessage(msgId) {
     if (currentUser.role !== 'admin') return;
     if (confirm("Are you sure you want to delete this message?")) {
-        var temp = [];
-        for (var i = 0; i < chatMessagesDB.length; i++) {
-            if (chatMessagesDB[i].id !== msgId) {
-                temp.push(chatMessagesDB[i]);
-            }
-        }
-        chatMessagesDB = temp;
-        renderChatMessages();
+        window.location.href = 'ChatDeleteController?msgId=' + msgId;
     }
 }
 
 function togglePinChatMessage(msgId) {
     if (currentUser.role !== 'admin') return;
-    for (var i = 0; i < chatMessagesDB.length; i++) {
-        if (chatMessagesDB[i].id === msgId) {
-            chatMessagesDB[i].isPinned = !chatMessagesDB[i].isPinned;
-        } else {
-            chatMessagesDB[i].isPinned = false;
-        }
-    }
+    window.location.href = 'ChatPinController?msgId=' + msgId;
+}
     renderChatMessages();
 }
 
@@ -1131,27 +1140,7 @@ function renderTeacherQuizzes() {
 
 function deleteQuiz(quizId) {
     if (confirm("Are you sure you want to delete this quiz? This action cannot be undone.")) {
-        var newQ = [];
-        for (var i = 0; i < quizzesDB.length; i++) {
-            if (quizzesDB[i].id !== quizId) newQ.push(quizzesDB[i]);
-        }
-        quizzesDB = newQ;
-
-        var newA = [];
-        for (var j = 0; j < attemptsDB.length; j++) {
-            if (attemptsDB[j].quizId !== quizId) newA.push(attemptsDB[j]);
-        }
-        attemptsDB = newA;
-
-        var newN = [];
-        for (var k = 0; k < notificationsDB.length; k++) {
-            if (notificationsDB[k].quizId !== quizId) newN.push(notificationsDB[k]);
-        }
-        notificationsDB = newN;
-
-        alert("Quiz deleted successfully!");
-        renderTeacherQuizzes();
-        renderPracticeQuizzes();
+        window.location.href = 'QuizDeleteController?quizId=' + quizId;
     }
 }
 
@@ -1631,13 +1620,7 @@ function printStudentSlip() {
 }
 
 function toggleStudentStatus(stdId, status) {
-    for (var i = 0; i < studentsDB.length; i++) {
-        if (studentsDB[i].id === stdId) {
-            studentsDB[i].status = status;
-            renderAdminStudentList();
-            break;
-        }
-    }
+    window.location.href = 'UserStatusController?stdId=' + stdId + '&status=' + status;
 }
 
 // ==================== LIVE TIMED QUIZ ENGINE ====================
@@ -1794,6 +1777,21 @@ function submitActiveQuiz() {
             total: total,
             status: 'submitted',
             submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 16)
+        });
+
+        var formData = new URLSearchParams();
+        formData.append('quizId', currentActiveQuiz.id);
+        formData.append('studentRoll', currentUser.rollNo);
+        formData.append('studentName', currentUser.name);
+        formData.append('score', score);
+        formData.append('total', total);
+
+        fetch('QuizSubmitController', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData.toString()
+        }).catch(function(err) {
+            console.error('Submission error:', err);
         });
     }
 

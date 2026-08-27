@@ -55,6 +55,23 @@
         if (quizList != null) {
             for (int i = 0; i < quizList.size(); i++) {
                 Quiz q = quizList.get(i);
+                
+                StringBuilder qnJson = new StringBuilder("[");
+                if (q.getQuestions() != null) {
+                    for (int j = 0; j < q.getQuestions().size(); j++) {
+                        Question qn = q.getQuestions().get(j);
+                        qnJson.append("{")
+                              .append("\"id\":").append(qn.getId()).append(",")
+                              .append("\"type\":\"").append(qn.getType() != null ? qn.getType() : "mcq").append("\",")
+                              .append("\"text\":\"").append(qn.getText() != null ? qn.getText().replace("\"", "\\\"").replace("\n", "\\n") : "").append("\",")
+                              .append("\"choices\":").append(qn.getChoicesJson() != null && !qn.getChoicesJson().trim().isEmpty() ? qn.getChoicesJson() : "[]").append(",")
+                              .append("\"answer\":\"").append(qn.getAnswer() != null ? qn.getAnswer().replace("\"", "\\\"") : "").append("\"")
+                              .append("}");
+                        if (j < q.getQuestions().size() - 1) qnJson.append(",");
+                    }
+                }
+                qnJson.append("]");
+
                 quizJson.append("{")
                         .append("\"id\":").append(q.getId()).append(",")
                         .append("\"title\":\"").append(q.getTitle() != null ? q.getTitle().replace("\"", "\\\"") : "").append("\",")
@@ -65,7 +82,8 @@
                         .append("\"overallTime\":").append(q.getOverallTime()).append(",")
                         .append("\"questionTime\":").append(q.getQuestionTime()).append(",")
                         .append("\"isPublic\":").append(q.isPublic()).append(",")
-                        .append("\"teacherName\":\"").append(q.getTeacherName() != null ? q.getTeacherName() : "").append("\"")
+                        .append("\"teacherName\":\"").append(q.getTeacherName() != null ? q.getTeacherName() : "").append("\",")
+                        .append("\"questions\":").append(qnJson.toString())
                         .append("}");
                 if (i < quizList.size() - 1) quizJson.append(",");
             }
@@ -127,10 +145,26 @@
             }
         }
         chatJson.append("]");
-    %>
 
-       
-    </script>
+        // 5. Session User String Builder
+        User sessionUser = (User) session.getAttribute("user");
+        if (sessionUser == null) {
+            sessionUser = (User) request.getAttribute("user");
+        }
+        StringBuilder sessionUserJson = new StringBuilder("null");
+        if (sessionUser != null) {
+            sessionUserJson = new StringBuilder("{");
+            sessionUserJson.append("\"id\":").append(sessionUser.getId()).append(",")
+                           .append("\"rollNo\":\"").append(sessionUser.getRollNo() != null ? sessionUser.getRollNo() : "").append("\",")
+                           .append("\"name\":\"").append(sessionUser.getName() != null ? sessionUser.getName().replace("\"", "\\\"") : "").append("\",")
+                           .append("\"email\":\"").append(sessionUser.getEmail() != null ? sessionUser.getEmail() : "").append("\",")
+                           .append("\"role\":\"").append(sessionUser.getRole() != null ? sessionUser.getRole() : "guest").append("\",")
+                           .append("\"year\":\"").append(sessionUser.getYear() != null ? sessionUser.getYear() : "").append("\",")
+                           .append("\"major\":\"").append(sessionUser.getMajor() != null ? sessionUser.getMajor() : "").append("\",")
+                           .append("\"dept\":\"").append(sessionUser.getDepartment() != null ? sessionUser.getDepartment() : "").append("\"")
+                           .append("}");
+        }
+    %>
 
 <script>
 // Global Variables များထံသို့ လွှဲပေးခြင်း
@@ -138,6 +172,7 @@ var dbQuizzesFromServlet = <%= quizJson.toString() %>;
 var dbStudentsFromServlet = <%= studentJson.toString() %>;
 var dbTeachersFromServlet = <%= teacherJson.toString() %>;
 var dbChatsFromServlet = <%= chatJson.toString() %>;
+var dbSessionUserFromServlet = <%= sessionUserJson.toString() %>;
 </script>
 
     <!-- Bootstrap 5 JS Bundle CDN -->

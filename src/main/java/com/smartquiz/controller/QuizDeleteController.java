@@ -18,6 +18,6 @@ protected void doGet(HttpServletRequest request, HttpServletResponse response) t
     } catch (Exception e) {
         request.setAttribute("message", "Error deleting quiz: " + e.getMessage());
     }
-    request.getRequestDispatcher("index.jsp").forward(request, response);
+    request.getRequestDispatcher("DashboardDataController").forward(request, response);
 }
 }

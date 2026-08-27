@@ -17,6 +17,6 @@ protected void doGet(HttpServletRequest request, HttpServletResponse response) t
     } catch (Exception e) {
         e.printStackTrace();
     }
-    request.getRequestDispatcher("index.jsp").forward(request, response);
+    request.getRequestDispatcher("DashboardDataController").forward(request, response);
 }
 }

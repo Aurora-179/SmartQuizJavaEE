@@ -26,6 +26,6 @@ protected void doPost(HttpServletRequest request, HttpServletResponse response) 
     } catch (Exception e) {
         request.setAttribute("message", "Error adding teacher: " + e.getMessage());
     }
-    request.getRequestDispatcher("index.jsp").forward(request, response);
+    request.getRequestDispatcher("DashboardDataController").forward(request, response);
 }
 }

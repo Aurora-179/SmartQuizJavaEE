@@ -30,22 +30,22 @@
                         </li>
                     </ul>
 
-                    <form action="AdminStudentController" method="post" onsubmit="handleLoginSubmit(event)">
-                        <input type="hidden" id="loginRoleType" value="student">
+                    <form action="LoginController" method="post" id="loginForm">
+                        <input type="hidden" name="role" id="loginRoleType" value="student">
                         
                         <!-- STUDENT LOGIN: 3 SEPARATE INPUTS (ROLL NO, EMAIL, PASSWORD) -->
                         <div id="studentLoginFields" class="space-y-3">
                             <div>
                                 <label class="form-label small fw-bold text-sage">1. Roll Number</label>
-                                <input type="text" id="loginRollNo" placeholder="e.g. 3IST-101" class="form-control">
+                                <input type="text" name="rollNo" id="loginRollNo" placeholder="e.g. 3IST-101" class="form-control">
                             </div>
                             <div>
                                 <label class="form-label small fw-bold text-sage">2. Email Address</label>
-                                <input type="email" id="loginStudentEmail" placeholder="e.g. john@mail.com" class="form-control">
+                                <input type="email" name="email" id="loginStudentEmail" placeholder="e.g. john@mail.com" class="form-control">
                             </div>
                             <div>
                                 <label class="form-label small fw-bold text-sage">3. Password</label>
-                                <input type="password" id="loginStudentPassword" placeholder="••••••••" class="form-control">
+                                <input type="password" name="password" id="loginStudentPassword" placeholder="••••••••" class="form-control">
                             </div>
                         </div>
 
@@ -167,15 +167,15 @@
                     <form action="AdminTeacherController" method="post">
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Teacher Full Name</label>
-                            <input type="text" id="adminTeacherNameInput" required placeholder="Prof. Saw Myat" class="form-control">
+                            <input type="text" name="name" id="adminTeacherNameInput" required placeholder="Prof. Saw Myat" class="form-control">
                         </div>
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Email Address</label>
-                            <input type="email" id="adminTeacherEmailInput" required placeholder="teacher2@smartquiz.com" class="form-control">
+                            <input type="email" name="email" id="adminTeacherEmailInput" required placeholder="teacher2@smartquiz.com" class="form-control">
                         </div>
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Assigned Department</label>
-                            <select id="adminTeacherDeptInput" class="form-select">
+                            <select name="department" id="adminTeacherDeptInput" class="form-select">
                                 <option value="IST Department">IST Department</option>
                                 <option value="CE Department">CE Department</option>
                                 <option value="ECE Department">ECE Department</option>
@@ -185,7 +185,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Initial Password</label>
-                            <input type="text" id="adminTeacherPassInput" required value="teacher123" class="form-control font-monospace">
+                            <input type="text" name="password" id="adminTeacherPassInput" required value="teacher123" class="form-control font-monospace">
                         </div>
                         <button type="submit" class="btn btn-sage w-100 fw-bold mt-3">
                             Create Teacher Account
@@ -204,25 +204,25 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <form onsubmit="handleAdminAddStudent(event)">
+                    <form action="AdminStudentController" method="post" id="adminAddStudentForm">
                         <!-- INPUT 1: ROLL NUMBER -->
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-sage">1. Roll Number</label>
-                            <input type="text" id="adminRollInput" required placeholder="e.g. 3IST-104" class="form-control">
+                            <input type="text" name="rollNo" id="adminRollInput" required placeholder="e.g. 3IST-104" class="form-control">
                         </div>
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Student Name</label>
-                            <input type="text" id="adminNameInput" required placeholder="John Smith" class="form-control">
+                            <input type="text" name="name" id="adminNameInput" required placeholder="John Smith" class="form-control">
                         </div>
                         <!-- INPUT 2: EMAIL ADDRESS -->
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-sage">2. Student Email Address</label>
-                            <input type="email" id="adminEmailInput" required placeholder="student@mail.com" class="form-control">
+                            <input type="email" name="email" id="adminEmailInput" required placeholder="student@mail.com" class="form-control">
                         </div>
                         <div class="row g-2 mb-3">
                             <div class="col-6">
                                 <label class="form-label small fw-bold">Academic Year</label>
-                                <select id="adminYearInput" class="form-select">
+                                <select name="year" id="adminYearInput" class="form-select">
                                     <option value="First Year">First Year</option>
                                     <option value="Second Year">Second Year</option>
                                     <option value="Third Year" selected>Third Year</option>
@@ -233,7 +233,7 @@
                             </div>
                             <div class="col-6">
                                 <label class="form-label small fw-bold">Academic Major</label>
-                                <select id="adminMajorInput" class="form-select">
+                                <select name="major" id="adminMajorInput" class="form-select">
                                     <option value="IST" selected>IST</option>
                                     <option value="CE">CE</option>
                                     <option value="ECE">ECE</option>
@@ -245,7 +245,7 @@
                         <!-- INPUT 3: INITIAL PASSWORD -->
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-sage">3. Initial Password</label>
-                            <input type="text" id="adminPassInput" required value="std12345" class="form-control font-monospace">
+                            <input type="text" name="password" id="adminPassInput" required value="std12345" class="form-control font-monospace">
                         </div>
                         <button type="submit" class="btn btn-success w-100 fw-bold mt-3">
                             Create Account & Dispatch Slip
@@ -264,14 +264,14 @@
                     <h5 class="modal-title fw-bold">Change Account Password</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div><div class="modal-body p-4">
-                    <form onsubmit="handleChangePassword(event)">
+                    <form action="ChangePasswordController" method="post">
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Current Password</label>
                             <input type="password" id="oldPassword" required class="form-control">
                         </div>
                         <div class="mb-3">
                             <label class="form-label small fw-bold">New Password</label>
-                            <input type="password" id="newPassword" required class="form-control">
+                            <input type="password" name="newPassword" id="newPassword" required class="form-control">
                         </div>
                         <button type="submit" class="btn btn-success w-100 fw-bold mt-3">
                             Update Password
@@ -291,19 +291,19 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <form onsubmit="handleSaveQuiz(event)" class="space-y-3">
-                        <input type="hidden" id="editingQuizId" value="">
+                    <form action="QuizCreateController" method="post" id="createQuizForm" class="space-y-3">
+                        <input type="hidden" name="quizId" id="editingQuizId" value="">
                         
                         <!-- QUIZ TYPE SELECTOR (GRADED EXAM VS PUBLIC PRACTICE) -->
                         <div class="p-3 bg-sage-light rounded-3 border border-sage-subtle mb-3">
                             <label class="form-label small fw-bold text-sage d-block">Select Quiz Category</label>
                             <div class="d-flex gap-4">
                                 <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="quizCategoryRadio" id="catExam" value="graded" checked onchange="toggleQuizCategoryFields()">
+                                    <input class="form-check-input" type="radio" name="category" id="catExam" value="graded" checked onchange="toggleQuizCategoryFields()">
                                     <label class="form-check-label fw-semibold" for="catExam">Course Examination (6-Digit Code Required)</label>
                                 </div>
                                 <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="quizCategoryRadio" id="catPublic" value="public" onchange="toggleQuizCategoryFields()">
+                                    <input class="form-check-input" type="radio" name="category" id="catPublic" value="public" onchange="toggleQuizCategoryFields()">
                                     <label class="form-check-label fw-semibold" for="catPublic">Public Practice Quiz (Open Access on Homepage)</label>
                                 </div>
                             </div>
@@ -312,11 +312,11 @@
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Quiz Title</label>
-                                <input type="text" id="quizTitleInput" required placeholder="e.g. Midterm DBMS Quiz" class="form-control">
+                                <input type="text" name="title" id="quizTitleInput" required placeholder="e.g. Midterm DBMS Quiz" class="form-control">
                             </div>
                             <div class="col-md-3 scope-field">
                                 <label class="form-label small fw-bold">Target Year</label>
-                                <select id="quizYearInput" class="form-select" onchange="updateQuizSubjectDropdown()">
+                                <select name="year" id="quizYearInput" class="form-select" onchange="updateQuizSubjectDropdown()">
                                     <option value="First Year">First Year</option>
                                     <option value="Second Year">Second Year</option>
                                     <option value="Third Year" selected>Third Year</option>
@@ -326,7 +326,7 @@
                             </div>
                             <div class="col-md-3 scope-field">
                                 <label class="form-label small fw-bold">Target Major</label>
-                                <select id="quizMajorInput" class="form-select" onchange="updateQuizSubjectDropdown()">
+                                <select name="major" id="quizMajorInput" class="form-select" onchange="updateQuizSubjectDropdown()">
                                     <option value="IST" selected>IST</option>
                                     <option value="CE">CE</option>
                                     <option value="ECE">ECE</option>
@@ -338,7 +338,7 @@
 
                         <div class="mb-3 scope-field">
                             <label class="form-label small fw-bold">Subject (Major Curriculum Courses)</label>
-                            <select id="quizSubjectInput" class="form-select">
+                            <select name="subject" id="quizSubjectInput" class="form-select">
                                 <!-- Dynamically filled via JS -->
                             </select>
                         </div>
@@ -346,22 +346,22 @@
                         <div class="row g-3 mb-3">
                             <div class="col-md-6 scope-field">
                                 <label class="form-label small fw-bold">Start Time Window</label>
-                                <input type="datetime-local" id="quizStartInput" class="form-control">
+                                <input type="datetime-local" name="startTime" id="quizStartInput" class="form-control">
                             </div>
                             <div class="col-md-6 scope-field">
                                 <label class="form-label small fw-bold">End Time Window</label>
-                                <input type="datetime-local" id="quizEndInput" class="form-control">
+                                <input type="datetime-local" name="endTime" id="quizEndInput" class="form-control">
                             </div>
                         </div>
 
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Overall Time Limit (Minutes)</label>
-                                <input type="number" id="quizOverallTimeInput" value="10" min="1" required class="form-control">
+                                <input type="number" name="overallTime" id="quizOverallTimeInput" value="10" min="1" required class="form-control">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small fw-bold">Question Level Limit (Seconds)</label>
-                                <input type="number" id="quizQuestionTimeInput" value="30" min="5" required class="form-control">
+                                <input type="number" name="questionTime" id="quizQuestionTimeInput" value="30" min="5" required class="form-control">
                             </div>
                         </div>
 
