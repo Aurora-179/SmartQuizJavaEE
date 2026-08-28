@@ -1,51 +1,82 @@
-# SmartQuiz - Java EE Servlet Backend
+# SmartQuiz API Backend
 
-SmartQuiz ၏ Java Enterprise Edition (Jakarta Servlets) Backend API Service ဖြစ်ပါသည်။ MySQL Database, Servlet Controllers, DAOs နှင့် CORS REST API endpoints များ ပါဝင်ပါသည်။
+SmartQuiz is an API-only Jakarta Servlet backend. It contains no JSP pages, CSS,
+or browser-side JavaScript. A separate frontend application consumes JSON from
+the servlet endpoints.
 
----
+## Requirements
 
-## 🛠️ Prerequisites (လိုအပ်ချက်များ)
+- JDK 21+
+- Apache Tomcat 11
+- MySQL 8+
 
-- **Java JDK:** Version 21 (သို့မဟုတ် Java 17+)
-- **Application Server:** Apache Tomcat 10.x / 11.x
-- **Database:** MySQL Server 8.0+ / XAMPP MySQL
-- **Build Tool / IDE:** Eclipse Enterprise Java IDE / IntelliJ IDEA / VS Code
+## Run locally
 
----
+1. Import `smartquizdb.sql` into MySQL.
+2. Copy `src/main/resources/db.properties.example` to
+   `src/main/resources/db.properties` and set the database credentials.
+3. Deploy the exploded WAR to Tomcat.
+4. Open `http://localhost:8081/SmartQuizJavaEE/` to view the backend server
+   status page.
 
-## 🚀 Setup & Execution Guide (စတင်အသုံးပြုပုံ)
+## Frontend origin
 
-### 1. Database Setup (MySQL)
-1. MySQL Server (သို့မဟုတ် XAMPP MySQL) ကို စတင် (Start) ပါ။
-2. Project root တွင်ရှိသော **[smartquizdb.sql](smartquizdb.sql)** ကို phpMyAdmin သို့မဟုတ် Command Line မှတစ်ဆင့် Import ပြုလုပ်ပါ-
-   ```bash
-   mysql -u root -p < smartquizdb.sql
-   ```
-3. Database `smartquizdb` အောင်မြင်စွာ ဖန်တီးပြီး Table များ ပေါ်လာပါမည်။
+Cross-origin session cookies are enabled for one frontend origin. The default is
+`http://localhost:5173`. Override it before starting Tomcat when necessary:
 
-### 2. Database Connection Configuration
-- မူလ Password ကို **`811983`** ဟု သတ်မှတ်ထားပြီး Password မပါရှိပါကလည်း အလိုအလျောက် Fallback ပြုလုပ်ပေးပါသည်။
-- အကယ်၍ မိမိ MySQL Password အသစ် ပြောင်းလိုပါက `src/main/resources/db.properties.example` ကို `src/main/resources/db.properties` ဟု အမည်ပြောင်း၍ ပြင်ဆင်နိုင်ပါသည်:
-   ```properties
-   db.url=jdbc:mysql://localhost:3306/smartquizdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8
-   db.user=root
-   db.password=YOUR_MYSQL_PASSWORD
-   ```
+```powershell
+$env:SMARTQUIZ_FRONTEND_ORIGIN = "http://localhost:3000"
+```
 
-### 3. Run on Apache Tomcat
-1. Project ကို Eclipse သို့မဟုတ် IntelliJ တွင် Import (`Existing Project`) လုပ်ပါ။
-2. Apache Tomcat Server တွင် Deploy လုပ်၍ Run ပါ (`http://localhost:8080/SmartQuizJavaEE`)။
-3. REST API Endpoint စစ်ဆေးရန်:
-   - `http://localhost:8080/SmartQuizJavaEE/DashboardDataController?format=json`
+Frontend requests that use the login session must include credentials:
 
----
+```javascript
+fetch("http://localhost:8081/SmartQuizJavaEE/DashboardDataController", {
+  credentials: "include",
+  headers: { Accept: "application/json" }
+});
+```
 
-## 🔑 Demo Account Logins (အကောင့်များ)
+## API endpoints
 
-| Role | Email / Roll No | Password | Notes |
-|---|---|---|---|
-| **Admin** | `admin@smartquiz.com` | `admin123` | Full system administrator |
-| **Teacher** | `teacher@smartquiz.com` | `teacher123` | IST Department Instructor |
-| **Teacher** | `teacher2@smartquiz.com` | `teacher123` | CE Department Instructor |
-| **Student** | `john@mail.com` (`3IST-101`) | `std123` | Approved Student |
-| **Student** | `alice@mail.com` (`3CE-102`) | `std123` | Approved Student |
+All request bodies currently use `application/x-www-form-urlencoded` parameters,
+and every response is JSON.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/DashboardDataController` | Read students, teachers, quizzes, and chat messages |
+| `POST` | `/LoginController` | Log in and create a session |
+| `POST` | `/LogoutController` | Invalidate the current session |
+| `POST` | `/ChangePasswordController` | Change the authenticated user's password |
+| `POST` | `/AdminStudentController` | Create a student |
+| `POST` | `/AdminTeacherController` | Create a teacher |
+| `PUT` | `/UserStatusController` | Update a student status |
+| `POST` | `/QuizCreateController` | Create a quiz |
+| `PUT` | `/QuizUpdateController` | Update a quiz |
+| `DELETE` | `/QuizDeleteController` | Delete a quiz |
+| `POST` | `/QuizSubmitController` | Submit a quiz attempt |
+| `POST` | `/ChatSendController` | Create a chat message |
+| `POST` | `/ChatPinController` | Toggle a chat message pin |
+| `DELETE` | `/ChatDeleteController` | Delete a chat message |
+
+Example login:
+
+```javascript
+const body = new URLSearchParams({
+  role: "admin",
+  email: "admin@smartquiz.com",
+  password: "admin123"
+});
+
+const response = await fetch(
+  "http://localhost:8081/SmartQuizJavaEE/LoginController",
+  {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body
+  }
+);
+
+const result = await response.json();
+```
