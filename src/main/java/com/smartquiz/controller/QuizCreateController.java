@@ -29,6 +29,9 @@ public class QuizCreateController extends HttpServlet {
             int overallTime = parseIntOrDefault(request.getParameter("overallTime"), 30);
             int questionTime = parseIntOrDefault(request.getParameter("questionTime"), 60);
 
+            String startTime = request.getParameter("startTime");
+            String endTime = request.getParameter("endTime");
+
             Quiz quiz = new Quiz(
                     0,
                     request.getParameter("title"),
@@ -39,8 +42,8 @@ public class QuizCreateController extends HttpServlet {
                     code,
                     overallTime,
                     questionTime,
-                    null,
-                    null,
+                    startTime != null && !startTime.isBlank() ? startTime.trim() : null,
+                    endTime != null && !endTime.isBlank() ? endTime.trim() : null,
                     request.getParameter("teacherName") != null
                             ? request.getParameter("teacherName") : "Faculty Instructor",
                     isPublic);
