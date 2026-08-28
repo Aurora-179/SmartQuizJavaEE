@@ -24,12 +24,18 @@ public List<ChatMessage> getAllMessages() throws ClassNotFoundException, SQLExce
 
 public boolean addMessage(ChatMessage msg) throws ClassNotFoundException, SQLException {
     String sql = "INSERT INTO chat_messages (sender_name, sender_role, message, is_announcement) VALUES (?, ?, ?, ?)";
-    PreparedStatement ps = con.prepareStatement(sql);
+    PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
     ps.setString(1, msg.getSenderName());
     ps.setString(2, msg.getSenderRole());
     ps.setString(3, msg.getMessage());
     ps.setBoolean(4, msg.isAnnouncement());
-    return ps.executeUpdate() > 0;
+    boolean success = ps.executeUpdate() > 0;
+    if (success) {
+        ResultSet keys = ps.getGeneratedKeys();
+        if (keys.next()) msg.setId(keys.getInt(1));
+        msg.setTimestamp(new java.text.SimpleDateFormat("hh:mm a").format(new java.util.Date()));
+    }
+    return success;
 }
 
 

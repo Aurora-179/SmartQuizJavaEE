@@ -22,7 +22,7 @@ the servlet endpoints.
 ## Frontend origin
 
 Cross-origin session cookies are enabled for one frontend origin. The default is
-`http://localhost:5173`. Override it before starting Tomcat when necessary:
+`http://localhost:3000,http://localhost:5173`. Override it before starting Tomcat when necessary:
 
 ```powershell
 $env:SMARTQUIZ_FRONTEND_ORIGIN = "http://localhost:3000"
@@ -44,7 +44,14 @@ and every response is JSON.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/DashboardDataController` | Read students, teachers, quizzes, and chat messages |
+| `GET` | `/api/auth/me` | Read the signed-in user (requires a session) |
+| `GET` | `/api/quizzes` | List quizzes |
+| `GET` | `/api/quizzes/{id}` | Read one quiz |
+| `GET` | `/api/chat/messages` | List community messages |
+| `GET` | `/api/admin/students` | List students (admin session required) |
+| `GET` | `/api/admin/teachers` | List teachers (admin session required) |
+| `GET` | `/api/admin/attempts` | List quiz attempts (admin session required) |
+| `GET` | `/DashboardDataController` | Legacy aggregate response; use the resource endpoints above for new frontend code |
 | `POST` | `/LoginController` | Log in and create a session |
 | `POST` | `/LogoutController` | Invalidate the current session |
 | `POST` | `/ChangePasswordController` | Change the authenticated user's password |

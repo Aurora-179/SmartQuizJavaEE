@@ -3,6 +3,7 @@ package com.smartquiz.util;
 import com.smartquiz.model.ChatMessage;
 import com.smartquiz.model.Question;
 import com.smartquiz.model.Quiz;
+import com.smartquiz.model.QuizAttempt;
 import com.smartquiz.model.User;
 
 import java.util.List;
@@ -94,6 +95,29 @@ public class JsonUtil {
         }
         sb.append("]");
         return sb.toString();
+    }
+
+    public static String toJson(QuizAttempt attempt) {
+        if (attempt == null) return "null";
+        return "{\"id\":" + attempt.getId()
+                + ",\"quizId\":" + attempt.getQuizId()
+                + ",\"studentRoll\":\"" + escapeJson(attempt.getStudentRoll()) + "\""
+                + ",\"studentName\":\"" + escapeJson(attempt.getStudentName()) + "\""
+                + ",\"score\":" + attempt.getScore()
+                + ",\"total\":" + attempt.getTotal()
+                + ",\"status\":\"" + escapeJson(attempt.getStatus()) + "\""
+                + ",\"submittedAt\":" + (attempt.getSubmittedAt() == null ? "null" : "\"" + escapeJson(attempt.getSubmittedAt()) + "\"")
+                + "}";
+    }
+
+    public static String attemptListToJson(List<QuizAttempt> attempts) {
+        if (attempts == null) return "[]";
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < attempts.size(); i++) {
+            json.append(toJson(attempts.get(i)));
+            if (i < attempts.size() - 1) json.append(",");
+        }
+        return json.append("]").toString();
     }
 
     public static String toJson(Question q) {

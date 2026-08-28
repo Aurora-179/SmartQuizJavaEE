@@ -6,6 +6,7 @@ import com.smartquiz.model.Quiz;
 import com.smartquiz.model.QuizDaoAccess;
 import com.smartquiz.model.User;
 import com.smartquiz.model.UserDaoAccess;
+import com.smartquiz.model.QuizAttempt;
 import com.smartquiz.util.ApiResponse;
 import com.smartquiz.util.JsonUtil;
 import jakarta.servlet.ServletException;
@@ -29,12 +30,14 @@ public class DashboardDataController extends HttpServlet {
             List<User> students = userDao.getAllStudents();
             List<User> teachers = userDao.getAllTeachers();
             List<Quiz> quizzes = quizDao.getAllQuizzes();
+            List<QuizAttempt> attempts = quizDao.getAllAttempts();
             List<ChatMessage> chatMessages = chatDao.getAllMessages();
 
             String json = "{\"success\":true,"
                     + "\"students\":" + JsonUtil.userListToJson(students) + ","
                     + "\"teachers\":" + JsonUtil.userListToJson(teachers) + ","
                     + "\"quizzes\":" + JsonUtil.quizListToJson(quizzes) + ","
+                    + "\"attempts\":" + JsonUtil.attemptListToJson(attempts) + ","
                     + "\"chatMessages\":" + JsonUtil.chatMessageListToJson(chatMessages)
                     + "}";
             ApiResponse.send(response, HttpServletResponse.SC_OK, json);

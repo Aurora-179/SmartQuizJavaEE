@@ -83,8 +83,9 @@ public class QuizDaoAccess implements QuizDao {
             ResultSet keys = ps.getGeneratedKeys();
             if (keys.next()) {
                 int quizId = keys.getInt(1);
+                quiz.setId(quizId);
                 String qnSql = "INSERT INTO questions (quiz_id, type, question_text, choices_json, correct_answer) VALUES (?, ?, ?, ?, ?)";
-                PreparedStatement qnPs = con.prepareStatement(qnSql);
+                PreparedStatement qnPs = con.prepareStatement(qnSql, Statement.RETURN_GENERATED_KEYS);
                 for (Question qn : quiz.getQuestions()) {
                     qnPs.setInt(1, quizId);
                     qnPs.setString(2, qn.getType());
@@ -92,6 +93,11 @@ public class QuizDaoAccess implements QuizDao {
                     qnPs.setString(4, qn.getChoicesJson());
                     qnPs.setString(5, qn.getAnswer());
                     qnPs.executeUpdate();
+                    ResultSet questionKeys = qnPs.getGeneratedKeys();
+                    if (questionKeys.next()) {
+                        qn.setId(questionKeys.getInt(1));
+                        qn.setQuizId(quizId);
+                    }
                 }
             }
             return true;
@@ -157,6 +163,26 @@ public class QuizDaoAccess implements QuizDao {
             att.setStatus(rs.getString("status"));
             att.setSubmittedAt(rs.getString("submitted_at"));
             
+            list.add(att);
+        }
+        return list;
+    }
+
+    public List<QuizAttempt> getAllAttempts() throws SQLException {
+        List<QuizAttempt> list = new ArrayList<>();
+        String sql = "SELECT * FROM quiz_attempts ORDER BY submitted_at DESC, id DESC";
+        PreparedStatement ps = con.prepareStatement(sql);
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            QuizAttempt att = new QuizAttempt();
+            att.setId(rs.getInt("id"));
+            att.setQuizId(rs.getInt("quiz_id"));
+            att.setStudentRoll(rs.getString("student_roll"));
+            att.setStudentName(rs.getString("student_name"));
+            att.setScore(rs.getInt("score"));
+            att.setTotal(rs.getInt("total"));
+            att.setStatus(rs.getString("status"));
+            att.setSubmittedAt(rs.getString("submitted_at"));
             list.add(att);
         }
         return list;

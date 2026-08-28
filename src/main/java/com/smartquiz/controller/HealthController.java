@@ -48,7 +48,12 @@ public class HealthController extends HttpServlet {
                         <code>API base: %s</code>
                         <h2>Available API routes</h2>
                         <ul>
-                            <li><b>GET</b> /DashboardDataController</li>
+                            <li><b>GET</b> /api/auth/me</li>
+                            <li><b>GET</b> /api/quizzes and /api/quizzes/{id}</li>
+                            <li><b>GET</b> /api/chat/messages</li>
+                            <li><b>GET</b> /api/admin/students</li>
+                            <li><b>GET</b> /api/admin/teachers</li>
+                            <li><b>GET</b> /api/admin/attempts</li>
                             <li><b class="post">POST</b> /LoginController</li>
                             <li><b class="post">POST</b> /LogoutController</li>
                             <li><b class="post">POST</b> /ChangePasswordController</li>

@@ -67,25 +67,35 @@ public class UserDaoAccess implements UserDao {
     @Override
     public boolean addStudent(User user) throws ClassNotFoundException, SQLException {
         String sql = "INSERT INTO users (roll_no, name, email, password, role, academic_year, academic_major, status) VALUES (?, ?, ?, ?, 'student', ?, ?, 'approved')";
-        PreparedStatement ps = con.prepareStatement(sql);
+        PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
         ps.setString(1, user.getRollNo());
         ps.setString(2, user.getName());
         ps.setString(3, user.getEmail());
         ps.setString(4, user.getPassword());
         ps.setString(5, user.getYear());
         ps.setString(6, user.getMajor());
-        return ps.executeUpdate() > 0;
+        boolean success = ps.executeUpdate() > 0;
+        if (success) {
+            ResultSet keys = ps.getGeneratedKeys();
+            if (keys.next()) user.setId(keys.getInt(1));
+        }
+        return success;
     }
 
     @Override
     public boolean addTeacher(User user) throws ClassNotFoundException, SQLException {
         String sql = "INSERT INTO users (name, email, password, role, department) VALUES (?, ?, ?, 'teacher', ?)";
-        PreparedStatement ps = con.prepareStatement(sql);
+        PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
         ps.setString(1, user.getName());
         ps.setString(2, user.getEmail());
         ps.setString(3, user.getPassword());
         ps.setString(4, user.getDepartment());
-        return ps.executeUpdate() > 0;
+        boolean success = ps.executeUpdate() > 0;
+        if (success) {
+            ResultSet keys = ps.getGeneratedKeys();
+            if (keys.next()) user.setId(keys.getInt(1));
+        }
+        return success;
     }
 
     @Override

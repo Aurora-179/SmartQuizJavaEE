@@ -16,7 +16,8 @@ import java.io.IOException;
         "/AdminStudentController",
         "/AdminTeacherController",
         "/QuizCreateController",
-        "/QuizDeleteController"
+        "/QuizDeleteController",
+        "/api/admin/*"
 })
 public class AuthFilter implements Filter {
     @Override

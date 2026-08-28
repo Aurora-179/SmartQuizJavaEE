@@ -2,6 +2,7 @@ package com.smartquiz.controller;
 
 import com.smartquiz.model.Quiz;
 import com.smartquiz.model.QuizDaoAccess;
+import com.smartquiz.model.Question;
 import com.smartquiz.util.ApiResponse;
 import com.smartquiz.util.JsonUtil;
 import jakarta.servlet.ServletException;
@@ -10,6 +11,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 @WebServlet("/QuizCreateController")
 public class QuizCreateController extends HttpServlet {
@@ -38,6 +41,7 @@ public class QuizCreateController extends HttpServlet {
                     request.getParameter("teacherName") != null
                             ? request.getParameter("teacherName") : "Faculty Instructor",
                     isPublic);
+            quiz.setQuestions(readQuestions(request));
 
             boolean success = new QuizDaoAccess().createQuiz(quiz);
             if (success) {
@@ -60,5 +64,25 @@ public class QuizCreateController extends HttpServlet {
         } catch (NumberFormatException e) {
             return defaultValue;
         }
+    }
+
+    private List<Question> readQuestions(HttpServletRequest request) {
+        int count = parseIntOrDefault(request.getParameter("questionCount"), 0);
+        List<Question> questions = new ArrayList<>();
+        for (int index = 0; index < count; index++) {
+            String text = request.getParameter("question_" + index + "_text");
+            String answer = request.getParameter("question_" + index + "_answer");
+            if (text == null || text.isBlank() || answer == null || answer.isBlank()) continue;
+
+            String choices = request.getParameter("question_" + index + "_choices");
+            questions.add(new Question(
+                    0,
+                    0,
+                    request.getParameter("question_" + index + "_type"),
+                    text,
+                    choices == null || choices.isBlank() ? "[]" : choices,
+                    answer));
+        }
+        return questions;
     }
 }

@@ -12,7 +12,7 @@ import java.io.IOException;
 
 @WebFilter("/*")
 public class CorsFilter implements Filter {
-    private static final String DEFAULT_FRONTEND_ORIGIN = "http://localhost:5173";
+    private static final String DEFAULT_FRONTEND_ORIGINS = "http://localhost:3000,http://localhost:5173";
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -21,14 +21,14 @@ public class CorsFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
 
-        String configuredOrigin = System.getenv("SMARTQUIZ_FRONTEND_ORIGIN");
-        if (configuredOrigin == null || configuredOrigin.isBlank()) {
-            configuredOrigin = DEFAULT_FRONTEND_ORIGIN;
+        String configuredOrigins = System.getenv("SMARTQUIZ_FRONTEND_ORIGIN");
+        if (configuredOrigins == null || configuredOrigins.isBlank()) {
+            configuredOrigins = DEFAULT_FRONTEND_ORIGINS;
         }
 
         String requestOrigin = req.getHeader("Origin");
-        if (configuredOrigin.equals(requestOrigin)) {
-            res.setHeader("Access-Control-Allow-Origin", configuredOrigin);
+        if (isAllowedOrigin(requestOrigin, configuredOrigins)) {
+            res.setHeader("Access-Control-Allow-Origin", requestOrigin);
             res.setHeader("Access-Control-Allow-Credentials", "true");
             res.setHeader("Vary", "Origin");
         }
@@ -42,5 +42,13 @@ public class CorsFilter implements Filter {
         }
 
         chain.doFilter(request, response);
+    }
+
+    private boolean isAllowedOrigin(String requestOrigin, String configuredOrigins) {
+        if (requestOrigin == null) return false;
+        for (String origin : configuredOrigins.split(",")) {
+            if (requestOrigin.equals(origin.trim())) return true;
+        }
+        return false;
     }
 }
