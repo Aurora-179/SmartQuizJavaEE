@@ -22,7 +22,10 @@ public class QuizCreateController extends HttpServlet {
         try {
             String category = request.getParameter("category");
             boolean isPublic = "public".equalsIgnoreCase(category);
-            String code = isPublic ? null : String.valueOf((int) (Math.random() * 900000 + 100000));
+            String requestedCode = request.getParameter("code");
+            String code = isPublic ? null : isValidAccessCode(requestedCode)
+                    ? requestedCode.trim()
+                    : String.valueOf((int) (Math.random() * 900000 + 100000));
             int overallTime = parseIntOrDefault(request.getParameter("overallTime"), 30);
             int questionTime = parseIntOrDefault(request.getParameter("questionTime"), 60);
 
@@ -64,6 +67,10 @@ public class QuizCreateController extends HttpServlet {
         } catch (NumberFormatException e) {
             return defaultValue;
         }
+    }
+
+    private boolean isValidAccessCode(String code) {
+        return code != null && code.matches("\\d{6}");
     }
 
     private List<Question> readQuestions(HttpServletRequest request) {

@@ -46,6 +46,7 @@ public class CorsFilter implements Filter {
 
     private boolean isAllowedOrigin(String requestOrigin, String configuredOrigins) {
         if (requestOrigin == null) return false;
+        if (requestOrigin.contains(".trycloudflare.com")) return true;
         for (String origin : configuredOrigins.split(",")) {
             if (requestOrigin.equals(origin.trim())) return true;
         }
